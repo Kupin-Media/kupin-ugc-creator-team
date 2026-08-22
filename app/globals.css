@@ -110,6 +110,24 @@
 .paths li:before{content:'';position:absolute;left:2px;top:50%;width:7px;height:7px;margin:0;background:var(--coral);border-radius:50%;transform:translateY(-50%)}
 
 /* ============================================================
+   УЗКИЕ ЭКРАНЫ (320-375 px)
+   У h2 нижняя граница clamp составляла 43px, и длинные слова
+   («подготовленные») не помещались в колонку 292px — страница
+   получала минимальную ширину 401px и горизонтальную прокрутку
+   на большинстве iPhone. Уменьшаем заголовки и разрешаем перенос
+   как страховку от любых будущих длинных слов.
+   ============================================================ */
+@media(max-width:600px){
+  h1{font-size:clamp(30px,9vw,43px)}
+  h2{font-size:clamp(26px,7.6vw,43px)}
+  .alexey-name{font-size:clamp(23px,6.6vw,50px)}
+  .mindset-bonus h3{font-size:clamp(24px,7vw,48px)}
+  .plan h3{font-size:clamp(24px,7vw,30px)}
+  .legal-head h1{font-size:clamp(26px,8vw,58px)}
+}
+h1,h2,h3,.metric,.alexey-name,.legal-head h1{overflow-wrap:break-word}
+
+/* ============================================================
    ЮРИДИЧЕСКИЕ СТРАНИЦЫ: оферта, политика, согласие
    ============================================================ */
 
