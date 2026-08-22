@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import SiteFooter from "./SiteFooter";
+import { support } from "./site";
 
 export const metadata: Metadata = { title:"UGC Creator Team — Kupin Media", description:"За 30 дней — от знакомства с UGC до практики с брендом и возможности войти в команду Kupin Media." };
 
-const support="https://t.me/nata11_nata";
 // Платёжные ссылки Продамуса. Заказ и сумма зашиты в сам paymentLinkId,
 // поэтому менять цену нужно в личном кабинете сервиса, а не здесь.
 const payTeam="https://link.payform.ru/?paymentLinkId=97ccaa6f-c8ce-49c7-86e6-acec14cbf559";
@@ -78,5 +79,5 @@ export default function Home(){return <main>
   </div></section>
 
   <section className="faq shell section"><div className="section-no">07 / ПЕРЕД СТАРТОМ</div><div className="faq-grid"><h2>Коротко<br/>о важном</h2><div className="accordion">{faqs.map(([q,a],i)=><details key={q}><summary><span>{String(i+1).padStart(2,"0")}</span>{q}<b>+</b></summary><p>{a}</p></details>)}</div></div></section>
-  <footer className="footer"><div className="shell footer-grid"><div className="brand">KUPIN<span>MEDIA</span></div><p>UGC Creator Team<br/>Обучение · практика · команда</p><div><a href={support} target="_blank" rel="noreferrer">Поддержка ↗</a><span>© 2026</span></div></div></footer>
+  <SiteFooter />
 </main>}

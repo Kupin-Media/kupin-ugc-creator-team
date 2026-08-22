@@ -33,28 +33,41 @@ for i in $(seq 1 60); do
   sleep 1
 done
 
-echo "==> Сохранение отрендеренной страницы"
+echo "==> Сохранение отрендеренных страниц"
 rm -rf "$OUT"; mkdir -p "$OUT"
 cp -r "$ROOT/dist/client/." "$OUT/"
 rm -rf "$OUT/.vite" "$OUT/vinext-client-entry-manifest.json" "$OUT/.assetsignore" "$OUT/_headers"
-curl -sf "http://localhost:$PORT/" -o "$OUT/index.html"
+
+# Маршруты сайта. Каждый кладётся как <маршрут>/index.html, чтобы Pages
+# отдавал его по «чистому» адресу без .html на конце.
+ROUTES=("/" "/oferta" "/policy" "/consent")
+HTML_FILES=()
+for r in "${ROUTES[@]}"; do
+  if [ "$r" = "/" ]; then dest="$OUT/index.html"; else mkdir -p "$OUT${r}"; dest="$OUT${r}/index.html"; fi
+  curl -sf "http://localhost:$PORT$r" -o "$dest" || { echo "Не удалось получить $r"; exit 1; }
+  HTML_FILES+=("$dest")
+  echo "    $r -> ${dest#$OUT/}"
+done
 
 kill "$SERVER_PID" 2>/dev/null || true
 trap - EXIT
 
 echo "==> Переписывание путей под $BASE"
 
-# 1. Атрибуты href/src
-perl -pi -e "s{(href|src)=\"/(?!$BASE_NOSLASH/)}{\$1=\"$BASE/}g" "$OUT/index.html"
-
-# 2. url(...) в инлайновых стилях (там лежат @font-face)
-perl -pi -e "s{url\(/(?!$BASE_NOSLASH/)}{url($BASE/}g" "$OUT/index.html"
-
-# 3. Пути внутри RSC-payload: _next и файлы из public/
 ASSETS=("_next/")
 for f in "$ROOT/public/"*; do ASSETS+=("$(basename "$f")"); done
-for a in "${ASSETS[@]}"; do
-  perl -pi -e "s{(?<!/$BASE_NOSLASH)/\Q$a\E}{$BASE/$a}g" "$OUT/index.html"
+
+for html in "${HTML_FILES[@]}"; do
+  # 1. Атрибуты href/src
+  perl -pi -e "s{(href|src)=\"/(?!$BASE_NOSLASH/)}{\$1=\"$BASE/}g" "$html"
+
+  # 2. url(...) в инлайновых стилях (там лежат @font-face)
+  perl -pi -e "s{url\(/(?!$BASE_NOSLASH/)}{url($BASE/}g" "$html"
+
+  # 3. Пути внутри RSC-payload: _next и файлы из public/
+  for a in "${ASSETS[@]}"; do
+    perl -pi -e "s{(?<!/$BASE_NOSLASH)/\Q$a\E}{$BASE/$a}g" "$html"
+  done
 done
 
 # 4. url(...) в собранном CSS
@@ -80,9 +93,11 @@ echo "    пропатчено JS-файлов (base-резолвер): $PATCHED
 touch "$OUT/.nojekyll"
 
 echo "==> Проверка: абсолютные пути мимо $BASE"
-LEFT=$(perl -ne 'while (/(?:href|src)="(\/[^"]*)"|url\((\/[^)]*)\)/g) { my $p = defined $1 ? $1 : $2; print "$p\n" unless $p =~ m{^'"$BASE"'/}; }' "$OUT/index.html" | sort -u)
-if [ -n "$LEFT" ]; then echo "ОСТАЛИСЬ:"; echo "$LEFT"; exit 1; fi
-echo "    чисто"
+for html in "${HTML_FILES[@]}"; do
+  LEFT=$(perl -ne 'while (/(?:href|src)="(\/[^"]*)"|url\((\/[^)]*)\)/g) { my $p = defined $1 ? $1 : $2; print "$p\n" unless $p =~ m{^'"$BASE"'/}; }' "$html" | sort -u)
+  if [ -n "$LEFT" ]; then echo "ОСТАЛИСЬ в ${html#$OUT/}:"; echo "$LEFT"; exit 1; fi
+done
+echo "    чисто во всех страницах"
 
 echo
 echo "Готово: $OUT ($(find "$OUT" -type f | wc -l) файлов)"
