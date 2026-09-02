@@ -9,3 +9,6 @@ export const legalLinks = [
   { href: "/policy", label: "Политика обработки персональных данных" },
   { href: "/consent", label: "Согласие на обработку персональных данных" },
 ];
+
+/** Номер счётчика Яндекс.Метрики. */
+export const METRIKA_ID = 112190964;

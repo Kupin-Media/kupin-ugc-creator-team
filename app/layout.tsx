@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope, Unbounded } from "next/font/google";
+import Metrika from "./Metrika";
 import Motion from "./motion";
 import "./globals.css";
 
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ru"><body className={`${manrope.variable} ${unbounded.variable}`}>{children}<Motion /></body></html>;
+  return <html lang="ru"><body className={`${manrope.variable} ${unbounded.variable}`}>{children}<Motion /><Metrika /></body></html>;
 }
