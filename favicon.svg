@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Kupin Media">
+  <rect width="100" height="100" rx="9" fill="#ff6049"/>
+  <g stroke="#fffaf1" stroke-width="15.5" stroke-linecap="butt" fill="none">
+    <path d="M35.5 50 L76.5 19"/>
+    <path d="M35.5 50 L76.5 81"/>
+  </g>
+  <rect x="21.5" y="17.5" width="16" height="65" fill="#fffaf1"/>
+</svg>
